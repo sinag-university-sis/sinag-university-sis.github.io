@@ -782,8 +782,9 @@ async function startCloud() {
         text = "Could not reach the sign-in service. Check your connection and try again.";
       }
 
-      message("auth-error", text);
+           message("auth-error", text);
     });
+  });
 
   byId("refresh-records").addEventListener("click", () => {
     runAction(async () => {
