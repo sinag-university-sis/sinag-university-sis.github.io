@@ -769,8 +769,21 @@ async function startCloud() {
       );
       authForm.reset();
       await loadStaffSession();
-    }, () => message("auth-error", "Sign-in failed. Check your email, password, and staff access."));
-  });
+      }, (error) => {
+      let text = "Could not sign in. Please try again.";
+
+      if (error.code === "invalid_credentials") {
+        text = "Email or password is incorrect.";
+      } else if (error.code === "email_not_confirmed") {
+        text = "Confirm your email before signing in.";
+      } else if (error.status === 429) {
+        text = "Too many sign-in attempts. Wait a moment and try again.";
+      } else if (error.name === "AuthRetryableFetchError" || error.status === 0) {
+        text = "Could not reach the sign-in service. Check your connection and try again.";
+      }
+
+      message("auth-error", text);
+    });
 
   byId("refresh-records").addEventListener("click", () => {
     runAction(async () => {
